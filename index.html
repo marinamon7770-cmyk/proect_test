@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор постов для мастериц</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --text: #2c2420;
+      --text-muted: #6b5e56;
+      --accent: #b85c4a;
+      --accent-soft: #f3e4df;
+      --sage: #5a7a6a;
+      --sage-soft: #e8f0eb;
+      --border: #e8dfd6;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field-full { grid-column: 1 / -1; }
+
+    .generate-btn {
+      display: block;
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .generate-btn:hover { opacity: 0.92; }
+    .generate-btn:active { transform: scale(0.99); }
+
+    .results { display: none; }
+    .results.visible { display: block; }
+
+    .section {
+      margin-bottom: 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.sage {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .post-card, .story-card, .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .post-card h3, .story-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+
+    .post-card p, .story-card p, .day-card p {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .post-card .hook {
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+      font-size: 0.88rem;
+    }
+
+    .story-steps {
+      list-style: none;
+      margin-top: 0.5rem;
+    }
+
+    .story-steps li {
+      font-size: 0.88rem;
+      padding: 0.35rem 0;
+      padding-left: 1.4rem;
+      position: relative;
+      color: var(--text);
+    }
+
+    .story-steps li::before {
+      content: attr(data-step);
+      position: absolute;
+      left: 0;
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--sage);
+    }
+
+    .week-grid {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .day-card {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 0.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 480px) {
+      .day-card { grid-template-columns: 1fr; gap: 0.25rem; }
+    }
+
+    .day-name {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--sage);
+    }
+
+    .day-theme {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .copy-all {
+      display: flex;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.55rem 1.2rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: #fff;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: transform 0.25s, opacity 0.25s;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Генератор постов для мастериц</h1>
+      <p>Идеи для соцсетей, когда руки заняты творчеством, а голова — пуста. Заполните форму и получите готовые зацепки.</p>
+    </header>
+
+    <div class="form-card">
+      <div class="form-grid">
+        <div>
+          <label for="craft">Вид мастерства</label>
+          <select id="craft">
+            <option value="вязание">Вязание</option>
+            <option value="свечи">Свечи</option>
+            <option value="украшения">Украшения</option>
+            <option value="мыло">Мыло и косметика</option>
+            <option value="керамика">Керамика</option>
+            <option value="вышивка">Вышивка</option>
+            <option value="макраме">Макраме</option>
+            <option value="шитьё">Шитьё</option>
+            <option value="декор">Декор и интерьер</option>
+            <option value="другое">Другое handmade</option>
+          </select>
+        </div>
+        <div>
+          <label for="product">Ваше изделие / коллекция</label>
+          <input type="text" id="product" placeholder="Например: свечи с лавандой">
+        </div>
+        <div>
+          <label for="audience">Для кого вы создаёте</label>
+          <select id="audience">
+            <option value="женщины 25–40, ценят уют и качество">Женщины, ценящие уют</option>
+            <option value="мамы, ищущие подарки">Мамы в поиске подарков</option>
+            <option value="любители эстетики и slow living">Любители slow living</option>
+            <option value="покупатели handmade на заказ">Заказчики handmade</option>
+            <option value="подписчики, которые следят за процессом">Те, кто любит закулисье</option>
+          </select>
+        </div>
+        <div>
+          <label for="tone">Тон общения</label>
+          <select id="tone">
+            <option value="тёплый и дружелюбный">Тёплый и дружелюбный</option>
+            <option value="экспертный, но простой">Экспертный, но простой</option>
+            <option value="вдохновляющий">Вдохновляющий</option>
+            <option value="честный и личный">Честный и личный</option>
+            <option value="игривый">Игривый</option>
+          </select>
+        </div>
+        <div class="field-full">
+          <label for="brand">Имя бренда или мастерской (необязательно)</label>
+          <input type="text" id="brand" placeholder="Например: Мастерская Тепла">
+        </div>
+      </div>
+      <button class="generate-btn" id="generateBtn">Сгенерировать идеи</button>
+    </div>
+
+    <div class="results" id="results">
+      <section class="section" id="postsSection">
+        <div class="section-header">
+          <h2>5 идей для постов</h2>
+          <span class="badge">Лента</span>
+        </div>
+        <div id="postsList"></div>
+      </section>
+
+      <section class="section" id="storiesSection">
+        <div class="section-header">
+          <h2>3 сценария сторис</h2>
+          <span class="badge sage">Stories</span>
+        </div>
+        <div id="storiesList"></div>
+      </section>
+
+      <section class="section" id="weekSection">
+        <div class="section-header">
+          <h2>Контент-план на неделю</h2>
+          <span class="badge">7 дней</span>
+        </div>
+        <div class="week-grid" id="weekList"></div>
+      </section>
+
+      <div class="copy-all">
+        <button class="copy-btn" id="copyBtn">Скопировать всё</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопировано!</div>
+
+  <script>
+    const CRAFT_DETAILS = {
+      'вязание': { process: 'пряжу и спицы', material: 'натуральную пряжу', detail: 'узор и фактуру' },
+      'свечи': { process: 'воск и аромат', material: 'соевый воск', detail: 'аромат и горение' },
+      'украшения': { process: 'фурнитуру и камни', material: 'бусины и металл', detail: 'сочетание цветов' },
+      'мыло': { process: 'масла и отдушки', material: 'натуральные масла', detail: 'состав и аромат' },
+      'керамика': { process: 'глину и глазурь', material: 'глина', detail: 'форма и покрытие' },
+      'вышивка': { process: 'нитки и ткань', material: 'нитки', detail: 'стежки и рисунок' },
+      'макраме': { process: 'верёвки и узлы', material: 'хлопковый шнур', detail: 'плетение и узоры' },
+      'шитьё': { process: 'ткань и выкройку', material: 'ткань', detail: 'посадку и отделку' },
+      'декор': { process: 'материалы и композицию', material: 'натуральные материалы', detail: 'детали и стиль' },
+      'другое': { process: 'материалы', material: 'качественные материалы', detail: 'каждую деталь' }
+    };
+
+    const POST_TEMPLATES = [
+      {
+        title: 'Закулисье процесса',
+        hook: 'Покажите, как рождается {product} — люди обожают смотреть на мастерство.',
+        body: 'Снимите короткое видео или карусель: от {material} до готового изделия. Расскажите, сколько времени уходит на один {product} и почему вы не торопитесь. Тон: {tone}.'
+      },
+      {
+        title: 'История «почему я этим занимаюсь»',
+        hook: 'Личные истории собирают больше доверия, чем каталог.',
+        body: 'Напишите, с чего начался ваш путь в {craft}. Что вас вдохновляет сегодня? Упомяните {audience} — им важно знать человека за изделием.'
+      },
+      {
+        title: 'До / после или «что внутри»',
+        hook: 'Контраст и детали цепляют взгляд в ленте.',
+        body: 'Покажите {detail} крупным планом. Объясните, почему выбрали именно такой подход. Добавьте вопрос в конце: «А вам важнее {detail} или упаковка?»'
+      },
+      {
+        title: 'Ответ на частый вопрос',
+        hook: 'Один пост — и меньше однотипных сообщений в директ.',
+        body: 'Выберите вопрос, который вам задают чаще всего про {product} (цена, срок, уход, доставка). Ответьте честно, в {tone} тоне. Можно оформить как карточки.'
+      },
+      {
+        title: 'Подарок с душой',
+        hook: 'Сезонные поводы — готовый повод для поста.',
+        body: 'Расскажите, кому из {audience} подойдёт {product} как подарок. Дайте 2–3 идеи повода (день рождения, новоселье, «просто порадовать»). {brandNote}'
+      },
+      {
+        title: 'Ошибка, из которой выучила урок',
+        hook: 'Честность вызывает симпатию и показывает опыт.',
+        body: 'Поделитесь одной рабочей ошибкой в {craft}: что пошло не так с {material} и как вы это исправили. Такой пост отлично заходит у {audience}.'
+      },
+      {
+        title: 'Сравнение: handmade vs магазин',
+        hook: 'Объясните ценность без агрессивных продаж.',
+        body: 'Мягко расскажите, чем ваш {product} отличается от масс-маркета: {detail}, время работы, забота. Не критикуйте других — покажите свою ценность.'
+      },
+      {
+        title: 'Мини-гид по уходу',
+        hook: 'Полезный контент сохраняют и пересылают.',
+        body: 'Сделайте карусель «Как ухаживать за {product}». 4–5 простых пунктов. В конце — «Сохраните, чтобы не потерять».'
+      },
+      {
+        title: 'Коллекция или новинка',
+        hook: 'Прямой анонс тоже нужен — но с историей.',
+        body: 'Представьте {product}: что вдохновило, какие {material} использовали, для кого создано. Добавьте цену или способ заказа. {brandNote}'
+      },
+      {
+        title: 'Опрос подписчиков',
+        hook: 'Вовлечение поднимает охваты.',
+        body: 'Спросите аудиторию: какой цвет/размер/аромат {product} сделать следующим? Или «Что вам интереснее — процесс или готовые работы?» Ответьте в сторис на каждый отклик.'
+      }
+    ];
+
+    const STORY_TEMPLATES = [
+      {
+        title: 'День из жизни мастера',
+        steps: [
+          'Кадр 1: Утро — чашка чая и рабочий стол с {material}.',
+          'Кадр 2: Процесс — руки за работой, таймлапс 15 сек.',
+          'Кадр 3: Готовый {product} крупным планом.',
+          'Кадр 4: Стикер «Собираю заказы — пишите в директ».'
+        ]
+      },
+      {
+        title: 'Вопрос-ответ в прямом эфире',
+        steps: [
+          'Кадр 1: «Собираю ваши вопросы про {craft} — пишите!»',
+          'Кадр 2–4: Ответы на 3 популярных вопроса (цена, сроки, материалы).',
+          'Кадр 5: «Ещё вопросы? Завтра продолжу» + фото {product}.'
+        ]
+      },
+      {
+        title: 'Сборка заказа',
+        steps: [
+          'Кадр 1: «Упаковываю заказ для [имя/город]» — без личных данных.',
+          'Кадр 2: {product} + упаковка + открытка/бант.',
+          'Кадр 3: Готовая посылка. Текст: «Каждый заказ — с заботой».',
+          'Кадр 4: Опрос: «Как вам наша упаковка?»'
+        ]
+      },
+      {
+        title: 'Экскурсия по материалам',
+        steps: [
+          'Кадр 1: «Из чего делаю {product}» — раскладка {material}.',
+          'Кадр 2: Любимый материал и почему он.',
+          'Кадр 3: «Без этого не обойтись» — покажите {process}.',
+          'Кадр 4: Готовое изделие + ссылка на пост в ленте.'
+        ]
+      },
+      {
+        title: 'До и после',
+        steps: [
+          'Кадр 1: «Было» — сырьё или заготовка.',
+          'Кадр 2: Промежуточный этап.',
+          'Кадр 3: «Стало» — финальный {product}.',
+          'Кадр 4: «Хотите такой же? Напишите "хочу"»'
+        ]
+      },
+      {
+        title: 'Закулисье ошибки',
+        steps: [
+          'Кадр 1: «Сегодня не задалось…» — честно покажите косяк.',
+          'Кадр 2: Что пошло не так с {material}.',
+          'Кадр 3: Как исправили или начали заново.',
+          'Кадр 4: «Зато теперь знаю, как не надо» — улыбка + готовая работа.'
+        ]
+      }
+    ];
+
+    const WEEK_DAYS = [
+      { name: 'Понедельник', theme: 'Закулисье' },
+      { name: 'Вторник', theme: 'Польза' },
+      { name: 'Среда', theme: 'Процесс' },
+      { name: 'Четверг', theme: 'Личное' },
+      { name: 'Пятница', theme: 'Продукт' },
+      { name: 'Суббота', theme: 'Вовлечение' },
+      { name: 'Воскресенье', theme: 'Отдых и вдохновение' }
+    ];
+
+    const WEEK_IDEAS = {
+      'Закулисье': [
+        'Покажите рабочее место и инструменты для {craft}. Расскажите, что на столе всегда лежит.',
+        'Таймлапс: как за 30 секунд появляется {product}.',
+        '«С чего начинается каждое изделие» — фото {material}.'
+      ],
+      'Польза': [
+        'Мини-гид: как выбрать {product} в подарок для {audience}.',
+        '3 мифа о {craft}, в которые пора перестать верить.',
+        'Совет по уходу за изделием — коротко и по делу.'
+      ],
+      'Процесс': [
+        'Карусель: этапы создания {product} от начала до конца.',
+        'Расскажите, сколько времени уходит на одну работу и почему.',
+        'Покажите {detail} крупным планом — то, что не видно с первого взгляда.'
+      ],
+      'Личное': [
+        'История: почему вы выбрали {craft} и что вас держит в ремесле.',
+        'Честный пост: трудный день, усталость, сомнения — и почему всё равно продолжаете.',
+        '«Мне часто пишут…» — разберите типичное сообщение от подписчицы.'
+      ],
+      'Продукт': [
+        'Представьте {product}: фото, описание, для кого, как заказать.',
+        'Коллекция: 3–4 работы в одной цветовой гамме.',
+        '«Новинка недели» — даже если это вариация старого изделия.'
+      ],
+      'Вовлечение': [
+        'Опрос: какой {product} сделать следующим? Варианты в стикере.',
+        '«Угадайте, сколько часов ушло на это» — интрига + ответ в сторис.',
+        'Попросите подписчиков прислать фото, где они используют ваши изделия.'
+      ],
+      'Отдых и вдохновение': [
+        'Что вас вдохновляет вне мастерской: природа, музей, прогулка.',
+        'Подборка «настроения»: цвета, текстуры, идеи для будущих работ.',
+        'Лёгкий пост: «Выходной, но мысли всё равно о {craft}» — кружка, плед, скетч.'
+      ]
+    };
+
+    function pickRandom(arr, count) {
+      const shuffled = [...arr].sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, count);
+    }
+
+    function fillTemplate(text, vars) {
+      return text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '');
+    }
+
+    function getVars() {
+      const craft = document.getElementById('craft').value;
+      const product = document.getElementById('product').value.trim() || `изделие (${craft})`;
+      const audience = document.getElementById('audience').value;
+      const tone = document.getElementById('tone').value;
+      const brand = document.getElementById('brand').value.trim();
+      const details = CRAFT_DETAILS[craft];
+
+      return {
+        craft,
+        product,
+        audience,
+        tone,
+        material: details.material,
+        process: details.process,
+        detail: details.detail,
+        brandNote: brand ? `Подпишите от имени «${brand}».` : 'Подпишите пост от своего имени.'
+      };
+    }
+
+    function generatePosts(vars) {
+      return pickRandom(POST_TEMPLATES, 5).map((tpl, i) => ({
+        title: tpl.title,
+        hook: fillTemplate(tpl.hook, vars),
+        body: fillTemplate(tpl.body, vars)
+      }));
+    }
+
+    function generateStories(vars) {
+      return pickRandom(STORY_TEMPLATES, 3).map(tpl => ({
+        title: tpl.title,
+        steps: tpl.steps.map(s => fillTemplate(s, vars))
+      }));
+    }
+
+    function generateWeek(vars) {
+      return WEEK_DAYS.map(day => {
+        const ideas = WEEK_IDEAS[day.theme];
+        const idea = fillTemplate(pickRandom(ideas, 1)[0], vars);
+        return { ...day, idea };
+      });
+    }
+
+    let lastGeneratedText = '';
+
+    function renderResults() {
+      const vars = getVars();
+      const posts = generatePosts(vars);
+      const stories = generateStories(vars);
+      const week = generateWeek(vars);
+
+      const postsList = document.getElementById('postsList');
+      postsList.innerHTML = posts.map((p, i) => `
+        <div class="post-card">
+          <h3>${i + 1}. ${p.title}</h3>
+          <p class="hook">${p.hook}</p>
+          <p>${p.body}</p>
+        </div>
+      `).join('');
+
+      const storiesList = document.getElementById('storiesList');
+      storiesList.innerHTML = stories.map((s, i) => `
+        <div class="story-card">
+          <h3>Сценарий ${i + 1}: ${s.title}</h3>
+          <ul class="story-steps">
+            ${s.steps.map((step, j) => `<li data-step="${j + 1}.">${step}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      const weekList = document.getElementById('weekList');
+      weekList.innerHTML = week.map(d => `
+        <div class="day-card">
+          <div class="day-name">${d.name}</div>
+          <div>
+            <div class="day-theme">${d.theme}</div>
+            <p>${d.idea}</p>
+          </div>
+        </div>
+      `).join('');
+
+      lastGeneratedText = buildPlainText(posts, stories, week, vars);
+      document.getElementById('results').classList.add('visible');
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function buildPlainText(posts, stories, week, vars) {
+      let text = `Генератор постов для мастериц\n`;
+      text += `Мастерство: ${vars.craft} | Изделие: ${vars.product}\n\n`;
+
+      text += `--- 5 ИДЕЙ ДЛЯ ПОСТОВ ---\n\n`;
+      posts.forEach((p, i) => {
+        text += `${i + 1}. ${p.title}\n${p.hook}\n${p.body}\n\n`;
+      });
+
+      text += `--- 3 СЦЕНАРИЯ СТОРИС ---\n\n`;
+      stories.forEach((s, i) => {
+        text += `Сценарий ${i + 1}: ${s.title}\n`;
+        s.steps.forEach((step, j) => text += `  ${j + 1}. ${step}\n`);
+        text += '\n';
+      });
+
+      text += `--- КОНТЕНТ-ПЛАН НА НЕДЕЛЮ ---\n\n`;
+      week.forEach(d => {
+        text += `${d.name} (${d.theme}): ${d.idea}\n`;
+      });
+
+      return text;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', renderResults);
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(lastGeneratedText);
+        showToast('Скопировано в буфер обмена!');
+      } catch {
+        showToast('Не удалось скопировать');
+      }
+    });
+  </script>
+</body>
+</html>
